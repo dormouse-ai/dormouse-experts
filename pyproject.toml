@@ -1,0 +1,10 @@
+[project]
+name = "dormouse-experts"
+version = "0.1.0"
+description = "Delta experts: capacity in bytes, not in FLOPs"
+requires-python = ">=3.12"
+dependencies = ["torch>=2.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
