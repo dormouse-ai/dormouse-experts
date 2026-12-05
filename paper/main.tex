@@ -10,6 +10,8 @@
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 
+\newcommand{\R}{\mathbb{R}}
+
 \title{\bf Delta Experts\\[2pt]\large Capacity Paid in Bytes, Not in FLOPs}
 \author{Arseniy Dernovski}
 \date{5 December 2026}
@@ -21,8 +23,9 @@
 A mixture of experts multiplies capacity by copying whole blocks, which multiplies bytes and,
 when several experts are active, compute. A \emph{delta} expert is a low-rank correction to a
 shared base, selected per token, so capacity grows while the per-token cost stays flat. On a
-three-block looped model with twelve passes we measure $-0.164$ cross-entropy for $+4\%$ bytes
-at unchanged compute: 32 rank-32 experts add 1.1M parameters to an 18.3M base. The mechanism
+three-block looped model with twelve passes, in one seed at 1200 steps, 32 rank-32 experts
+grow the model from 18.3M to 19.1M parameters and measure $-0.164$ cross-entropy for $+4\%$
+bytes at unchanged compute. The mechanism
 does not buy speed, does not shrink the file and cannot add knowledge; it buys routing, which
 keeps different data out of the same weights. We also report the bug that produced a wrong
 first result: the config key was never parsed, so the ``sparse'' arm ran dense.
@@ -34,8 +37,7 @@ One shared stack. A router maps the hidden state to $N$ logits; the top expert s
 \begin{equation}
   h' = h + U_r V_r h, \qquad r = \arg\max \; \mathrm{router}(h),
 \end{equation}
-with $U_r, V_r \in \R^{d \times r}$ and $r = 32$. At $d = 512$ one expert is about 33k
-parameters, a fifth of a block.
+with $U_r, V_r \in \R^{d \times r}$ and $r = 32$.
 
 \begin{figure}[h]
 \centering
@@ -72,8 +74,8 @@ $\mathbf{10\times}$ & \textbf{1B} & \textbf{250 MB} & \textbf{100M} \\
 $30\times$ & 3B & 750 MB & 100M \\
 \bottomrule
 \end{tabular}
-\caption{Capacity per active parameter. This is the only mechanism we have that raises
-capacity without raising the per-token cost.}
+\caption{Capacity per active parameter. Arithmetic from the parameter count, not a
+measurement.}
 \end{table}
 
 \section{What it does not do}

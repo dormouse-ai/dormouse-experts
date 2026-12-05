@@ -1,19 +1,17 @@
-"""Delta experts: capacity from routing, paid in a few megabytes instead of a few hundred.
+"""Delta experts: capacity from routing, paid in megabytes instead of hundreds of megabytes.
 
-A dense layer stores every fact in the same weights, so the facts interfere: the Hopfield
-bound puts a dense memory at roughly 0.14 patterns per parameter. A mixture of full experts
-avoids that by giving each expert its own weights, but at our budget it is the wrong trade:
-8 full experts give each one 2.4 tokens per parameter, which is an undertrained expert, not
-a specialist.
+A dense layer stores every fact in the same weights, so the facts interfere. A mixture of full
+experts avoids that by giving each expert its own weights, but at our budget it is the wrong
+trade: each expert sees too few tokens to become a specialist.
 
 A delta expert is the cheap version. Every expert is a low-rank correction on the *same*
 base weights:
 
     y = base(x) + sum_{i in top-k} g_i * (u_i v_i x)
 
-With `rank=32` on a 576/2304 model an expert costs about 180k parameters, so 32 of them are
-1.5% of the base in bytes at 2 bits, and each one still sees 300+ tokens per parameter. The
-router decides per token; a load-balancing term keeps it from collapsing onto one expert.
+With `rank=32` on a 512-wide state an expert costs about 33k parameters, a few percent of the
+base at 2 bits. The router decides per token; a load-balancing term keeps it from collapsing
+onto one expert.
 
 This is the interference lever, not a parameter lever: the base stays small, the routing
 keeps different data out of the same weights, and the capacity per byte rises.

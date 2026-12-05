@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, cite it as below."
+title: "dormouse-experts: delta experts, capacity paid in bytes"
+type: software
+authors:
+  - family-names: Dernovski
+    given-names: Arseniy
+repository-code: "https://github.com/dormouse-ai/dormouse-experts"
+url: "https://github.com/dormouse-ai/dormouse-experts"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-05
+abstract: >-
+  A router sends each token to one of 32 rank-32 low-rank corrections on a shared
+  three-block looped base. At 1200 steps and one seed, loss is 6.126 against 6.290 for
+  the dense base, a difference of 0.164 for 4% more bytes at unchanged compute.
+keywords:
+  - mixture of experts
+  - low-rank adaptation
+  - delta experts
+  - capacity
